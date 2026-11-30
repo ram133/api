@@ -1,0 +1,24 @@
+name: Daily Activity
+
+on:
+  schedule:
+    - cron: '35 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  activity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump activity timestamp
+        run: |
+          mkdir -p .github
+          date -u +"Last activity: %Y-%m-%d %H:%M:%S UTC" > .github/last-activity.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/last-activity.txt
+          git commit -m "chore: daily activity $(date -u +%Y-%m-%d)" || echo "Nothing to commit"
+          git push
